@@ -6,7 +6,7 @@ export const users=pgTable('management_users',{
 export const auditLogs=pgTable('audit_logs',{
  id:uuid('id').primaryKey().defaultRandom(),actorId:uuid('actor_id').notNull().references(()=>users.id),ownerId:uuid('owner_id').notNull().references(()=>users.id),
  action:text('action').notNull(),targetId:uuid('target_id'),details:jsonb('details').notNull().default({}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow()
-},t=>[index('audit_owner_time_idx').on(t.ownerId,t.createdAt),index('audit_created_time_idx').on(t.createdAt)]);
+},t=>[index('audit_owner_time_idx').on(t.ownerId,t.createdAt),index('audit_created_time_idx').on(t.createdAt),index('audit_owner_target_order_idx').on(t.ownerId,t.targetId,t.createdAt.desc(),t.id.desc()),index('audit_target_order_idx').on(t.targetId,t.createdAt.desc(),t.id.desc())]);
 export const endpoints = pgTable('webhook_endpoints', {
   id: uuid('id').primaryKey().defaultRandom(), name: text('name').notNull(),
   publicToken: text('public_token').notNull().unique(), enabled: boolean('enabled').notNull().default(true),
@@ -24,7 +24,7 @@ export const requests = pgTable('webhook_requests', {
   responseBody:text('response_body'),responseHeaders:jsonb('response_headers'),
   responseDelayMs:integer('response_delay_ms').notNull().default(0),source:text('source').notNull().default('EXTERNAL')
   ,replayAttemptId:uuid('replay_attempt_id').unique().references(():AnyPgColumn=>replayAttempts.id,{onDelete:'set null'})
-},t=>[index('requests_endpoint_time_idx').on(t.endpointId,t.receivedAt),index('requests_received_time_idx').on(t.receivedAt)]);
+},t=>[index('requests_endpoint_time_idx').on(t.endpointId,t.receivedAt),index('requests_received_time_idx').on(t.receivedAt),index('requests_endpoint_order_idx').on(t.endpointId,t.receivedAt.desc(),t.id.desc())]);
 export const responseConfigs=pgTable('webhook_response_configs',{
   endpointId:uuid('endpoint_id').primaryKey().references(()=>endpoints.id,{onDelete:'cascade'}),
   mode:text('mode').notNull().default('DEFAULT'),status:integer('status').notNull().default(200),
@@ -38,7 +38,7 @@ export const replayJobs=pgTable('webhook_replay_jobs',{
  maxAttempts:integer('max_attempts').notNull(),status:text('status').notNull().default('PENDING'),lastError:text('last_error'),
  queueName:text('queue_name').notNull().default('hookscope-internal-replay'),nextAttemptAt:timestamp('next_attempt_at',{withTimezone:true}),
  createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull().defaultNow(),
-},t=>[index('replay_jobs_endpoint_time_idx').on(t.endpointId,t.createdAt),index('replay_jobs_status_idx').on(t.status)]);
+},t=>[index('replay_jobs_endpoint_time_idx').on(t.endpointId,t.createdAt),index('replay_jobs_status_idx').on(t.status),index('replay_jobs_endpoint_order_idx').on(t.endpointId,t.createdAt.desc(),t.id.desc())]);
 export const replayAttempts=pgTable('webhook_replay_attempts',{
  id:uuid('id').primaryKey().defaultRandom(),jobId:uuid('job_id').notNull().references(()=>replayJobs.id,{onDelete:'cascade'}),number:integer('number').notNull(),requestId:uuid('request_id').notNull().unique(),
  status:text('status').notNull().default('RUNNING'),errorCode:text('error_code'),responseStatus:integer('response_status'),responseBody:text('response_body'),responseHeaders:jsonb('response_headers'),durationMs:integer('duration_ms'),

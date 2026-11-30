@@ -5,6 +5,7 @@ import { validAdminKey } from './auth.js';
 import type { Repository } from './repository.js';
 import type {SecurityService} from './securityService.js';
 import {bootstrapPrincipal} from './securityPolicy.js';
+import {authorizedFanout} from './authorizedFanout.js';
 
 export interface ReceivedEvent {
   event: 'webhook:received';
@@ -65,7 +66,8 @@ export function attachRealtime(server: HttpServer, repo: Repository, key: string
     io,
     publish: ((event) => {
       if(!security){io.to(room(event.endpointId)).emit('webhook:received',event);return;}
-      return (async()=>{for(const id of io.sockets.adapter.rooms.get(room(event.endpointId))??[]){const socket=io.sockets.sockets.get(id);if(!socket)continue;try{const principal=await security.authenticate(socket.handshake.auth?.token);if(!principal){socket.disconnect(true);continue;}if(await security.scope(repo,principal).endpoint(event.endpointId))socket.emit('webhook:received',event);}catch{socket.disconnect(true);}}})();
+      const subscribers=[...(io.sockets.adapter.rooms.get(room(event.endpointId))??[])].flatMap(id=>{const socket=io.sockets.sockets.get(id);return socket?[{token:socket.handshake.auth?.token,connected:()=>socket.connected,deliver:()=>{socket.emit('webhook:received',event);},disconnect:()=>{socket.disconnect(true);}}]:[];});
+      return authorizedFanout(subscribers,token=>security.authenticate(token),async principal=>!!await security.scope(repo,principal).endpoint(event.endpointId));
     }) satisfies PublishReceived,
   };
 }

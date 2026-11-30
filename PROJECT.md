@@ -3,7 +3,7 @@
 Webhook Testing & Monitoring Platform. 실제 HTTP 요청을 수신하고 PostgreSQL에 영속 저장하여 개발자가 내용을 분석하는 포트폴리오 프로젝트다.
 
 ## 이번 범위
-Phase 0–6을 유지하고 Phase 7 인증·사용자별 Endpoint·Rate Limit·만료·보관·정리·감사 이력을 구현한다. 기존 관리 키를 bootstrap 관리자에 연결하며 관리자가 발급한 사용자별 키로 소유권을 구분한다. 공개 회원가입·비밀번호·외부 Replay·Phase 8 UI 개편은 포함하지 않는다.
+Phase 0–7의 수신·원본 보존·소유권·Replay·운영 정책을 유지하고 Phase 8 UI/UX 및 성능을 개선한다. 화면별 탭·Dark/Light/System·반응형·키보드 탐색, 지연 로딩과 숨겨진 화면의 조회 중단, 이벤트별 중복 권한 조회 제거, 안정 정렬 인덱스를 적용한다. 공개 회원가입·비밀번호·외부 Replay·Phase 9 작업은 포함하지 않는다.
 
 ## 기술 스택
 Node.js 24 LTS, TypeScript strict, Express 5, Drizzle ORM 및 node-postgres, PostgreSQL 17, Zod, Pino, React 19, Vite 8, Vitest 5, Supertest, Redis 7 및 BullMQ 5. 실제 설치 버전은 package-lock.json이 기준이다. Redis는 Replay 작업 전달에 사용하며 일반 수신 경로에서는 사용하지 않는다.
@@ -19,7 +19,7 @@ management_users: UUID, 이름, 역할, enabled, 키 해시/만료 시각. audit
 webhook_endpoints: UUID PK, 이름, 암호학적 192bit publicToken UNIQUE, enabled, ownerId FK, expiresAt/보관/한도, UTC createdAt.
 webhook_requests: UUID PK, Endpoint FK CASCADE, method, 토큰이 제거된 path, 중복값 배열 query JSONB, 순서 및 중복을 보존한 마스킹 headers JSONB, rawBody Base64, parsedBody JSONB, parseError, contentType, bodySize, receivedAt UTC, responseStatus, durationMs, source(EXTERNAL/TEST/REPLAY), replayAttemptId UNIQUE FK, responseBody/responseHeaders/responseDelayMs 계획 스냅샷.
 webhook_response_configs: Endpoint UUID PK/FK CASCADE, mode, status, contentType, body, headers JSONB, delayMs, updatedAt. 설정 upsert는 원자적이며 요청별 스냅샷은 이후 설정 변경으로 수정하지 않는다.
-인덱스: endpointId + receivedAt. durationMs는 DB insert 전 캡처 준비 시간으로 전체 응답 지연이 아니다. 응답 상태는 예정 응답이며 실제 소켓 전달 보증이 아니다. 실제 finish는 별도 RESPONSE_SENT 로그로 기록한다.
+인덱스: endpointId + receivedAt 및 Phase 8의 endpointId + receivedAt + id 안정 정렬 인덱스. Replay/감사 목록도 시간+UUID 복합 인덱스를 둔다. durationMs는 DB insert 전 캡처 준비 시간으로 전체 응답 지연이 아니다. 응답 상태는 예정 응답이며 실제 소켓 전달 보증이 아니다. 실제 finish는 별도 RESPONSE_SENT 로그로 기록한다.
 
 ## API
 POST/GET /api/v1/endpoints, GET /api/v1/endpoints/:id,

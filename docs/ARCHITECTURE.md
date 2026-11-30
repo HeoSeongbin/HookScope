@@ -1,4 +1,8 @@
-# Phase 1–7 아키텍처
+# Phase 1–8 아키텍처
+
+## Phase 8 화면 및 이벤트 비용
+consolePolicy.ts는 화면/테마/안전한 API 오류, useTheme.ts는 시스템 감지와 선호 저장을 담당한다. main.tsx는 화면 전환·목록·선택을 관리하고 도구/Replay/통계/운영은 lazy import한다. 숨겨진 주기 조회를 중단하고 모니터 복귀 시 dirty 수신을 REST로 동기화한다. 원본/파싱 데이터와 30건 페이지 API는 유지한다.
+authorizedFanout.ts는 한 이벤트 안에서만 동일 키 인증 및 동일 사용자 권한 조회를 합친다. 매 이벤트에서 새 DB 검사를 하고 실패 시 전달하지 않는다. 0007은 요청/Replay/감사의 안정 정렬용 작은 복합 인덱스만 추가한다. consoleSmoke.ts는 자체 SQL fixture를 생성하고 정리하며 실제 HTTP 수신 부하 측정과 구분한다.
 
 ## Phase 7 신원·운영 경계
 securityPolicy.ts는 신원/정책 입력 계약, securityService.ts는 bootstrap/해시 사용자 키 인증·scoped Repository·관리 변경·감사를 담당한다. app.ts는 인증 전 IP 제한→신원 확인→사용자 제한→자원 소유권 확인→관리 handler 순서다. 공개 수신은 별도 토큰 경로를 유지한다. analyticsRepository의 owner 조건도 신원에서만 전달한다.

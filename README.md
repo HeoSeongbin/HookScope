@@ -2,9 +2,9 @@
 
 Webhook Testing & Monitoring Platform. 실제 HTTP 요청을 받아 PostgreSQL에 저장하고 헤더·쿼리·본문을 분석하는 한국어 개발 콘솔입니다.
 
-현재 구현: **Phase 0–7**. 기존 수신·분석·Internal Replay·Analytics와 사용자별 접근 제어, 만료·보관·수신 한도 및 감사 이력을 지원합니다. 공개 데모 주소는 없습니다.
+현재 구현: **Phase 0–8**. 수신·분석·Internal Replay·Analytics와 사용자별 접근 제어, 만료·보관·수신 한도 및 감사 이력을 지원합니다. 화면별 워크스페이스와 Dark/Light/System 테마를 제공합니다. 공개 데모 주소는 없습니다.
 
-![Phase 7 보안 및 운영](docs/screenshots/phase7-desktop.png)
+![Phase 8 요청 모니터](docs/screenshots/phase8-dark-desktop.png)
 
 ## 주요 기능
 - 암호학적 난수로 고유 수신 URL 생성, 관리 키와 공개 토큰 분리
@@ -12,7 +12,7 @@ Webhook Testing & Monitoring Platform. 실제 HTTP 요청을 받아 PostgreSQL�
 - JSON / Text / Form 파싱, 잘못된 JSON 오류 표시, Raw Body 바이트 보존
 - 헤더 및 쿼리 중복값 보존, 인증 헤더 마스킹
 - PostgreSQL 영속 저장, 최신순 30건 페이지 조회, 요청 상세 및 UTF-8 원문 미리보기
-- 한국어 다크 관리 화면, URL 복사, 실시간 및 수동 갱신, 모바일 레이아웃
+- 한국어 Dark/Light/System 테마, 화면별 탭·키보드 이동, URL 복사, 실시간 및 수동 갱신, 모바일 Endpoint 메뉴
 - 관리자 키로 인증된 Endpoint Room, Socket 상태 표시, 자동 재연결 및 REST 복구, 다중 탭 동기화
 - 서버 키워드 검색, Method/Status/Content-Type/수신 기간 필터, 최신·오래된 순 정렬 및 30건 페이지
 - 헤더 검색·복사, 중복 Query 행, JSON 트리·민감 필드 표시 마스킹, Text/Form 분석 및 원본 바이트 다운로드
@@ -94,7 +94,7 @@ curl.exe -X POST 'http://localhost:8088/h/YOUR_PUBLIC_TOKEN' -H 'Content-Type: a
 기본 응답은 `200 {"requestId":"...","message":"Request recorded"}`이며 요청 기록의 접수 성공을 뜻합니다. 발신 시스템의 비즈니스 처리 성공을 의미하지 않습니다. DB 저장 실패는 503입니다.
 
 ## 응답 설정 및 Test Sender
-선택한 Endpoint의 **Endpoint 도구 → 응답 설정**에서 사용자 정의 모드를 선택하고 저장합니다. 이후 수신하는 요청에 적용하며 과거 요청의 응답 스냅샷은 바꾸지 않습니다. 기본 모드로 저장하면 기존 200 접수 JSON을 사용합니다.
+선택한 Endpoint의 **응답·테스트 → 응답 설정**에서 사용자 정의 모드를 선택하고 저장합니다. 이후 수신하는 요청에 적용하며 과거 요청의 응답 스냅샷은 바꾸지 않습니다. 기본 모드로 저장하면 기존 200 접수 JSON을 사용합니다.
 
 - Status 200–599, Content-Type JSON/Text, UTF-8 Body 최대 8KiB, 지연 0–2000ms를 지원합니다. 지연은 비동기이며 다른 요청의 이벤트 루프를 막지 않습니다.
 - 204·205·304는 Body를 비워야 합니다. JSON Body는 오류 재현을 위해 문법이 잘못된 문자열도 허용합니다.
@@ -110,7 +110,7 @@ curl.exe -X POST 'http://localhost:8088/h/YOUR_PUBLIC_TOKEN' -H 'Content-Type: a
 내부 일회용 식별자는 서버에서 Endpoint/Request ID와 결합해 한 번만 소비하므로 외부 요청이 Header를 흉내 내어 TEST 출처를 만들 수 없습니다. 내부 토큰은 이력에서 제외합니다. Test Sender 자체의 실패 감사와 설정 변경 감사 이력은 아직 제공하지 않습니다. 다음 Replay 기능은 별도 작업/시도 이력을 남깁니다.
 
 ## Internal Replay
-수신 목록에서 원본을 선택한 뒤 **Replay Center → Internal Replay 실행**을 누릅니다. 최대 시도 1–3회를 선택하고 작업 상태·실제 관측 응답·시도별 수신 상세와 원본 Parsed Body를 비교할 수 있습니다. 생성 시 UUID 멱등 키를 사용하며 네트워크 오류로 생성 응답을 잃으면 같은 키로 다시 조회합니다. 의도적인 새 실행은 새 작업입니다. 상태는 활성 탭에서 2초마다 갱신하며 대기 작업만 취소할 수 있습니다.
+수신 목록에서 원본을 선택한 뒤 **Replay → Internal Replay 실행**을 누릅니다. 최대 시도 1–3회를 선택하고 작업 상태·실제 관측 응답·시도별 수신 상세와 원본 Parsed Body를 비교할 수 있습니다. 생성 시 UUID 멱등 키를 사용하며 네트워크 오류로 생성 응답을 잃으면 같은 키로 다시 조회합니다. 의도적인 새 실행은 새 작업입니다. 상태는 활성 탭에서 2초마다 갱신하며 대기 작업만 취소할 수 있습니다.
 
 Worker는 원본의 같은 Endpoint로 Raw Body 바이트와 중복 Query를 전송합니다. 인증/쿠키/연결 Header는 제외하고 허용된 테스트 Header만 전달합니다. 외부 URL 입력과 redirect 추적은 제공하지 않습니다. HMAC 증명과 활성 DB 시도를 함께 확인하여 `REPLAY` 출처를 부여하고 동일 시도는 한 수신 기록에 연결합니다.
 
@@ -119,7 +119,7 @@ Worker는 원본의 같은 Endpoint로 Raw Body 바이트와 중복 Query를 전
 Redis enqueue 실패에도 PostgreSQL의 PENDING을 유지하고 5초 주기 조정자가 복구합니다. 재등록 후에도 DB의 재시도 시각을 지킵니다. 작업 ID만 Redis에 저장하며 모든 장애 상황에서 exactly-once 전달을 보장하지 않습니다.
 
 ## Analytics 및 모니터링
-**Analytics → 분석 범위**에서 선택한 Endpoint 또는 전체 Dashboard를 고릅니다. 최근 24시간/7일 또는 현지 시각으로 최대 31일을 조회할 수 있습니다. 요청 검색 조건과는 독립적이며 활성 탭에서 15초마다 조회합니다. **통계 갱신**으로 직접 갱신할 수도 있습니다.
+**통계 분석 → 통계 범위**에서 선택한 Endpoint 또는 전체 Dashboard를 고릅니다. 최근 24시간/7일 또는 현지 시각으로 최대 31일을 조회할 수 있습니다. 요청 검색 조건과는 독립적이며 활성 탭에서 15초마다 조회합니다. **통계 갱신**으로 직접 갱신할 수도 있습니다.
 
 - 보관된 전체 요청과 기간 내 수신·최근 1시간 건수를 구분합니다. EXTERNAL/TEST/REPLAY 모두 포함합니다.
 - UTC 시간별 차트와 펼칠 수 있는 수치 표, Method 비율, 예정 응답 Status·출처 분포, Endpoint 상위 10개 수신량을 제공합니다. 시작 시각 포함·종료 시각 미포함이며 빈 시간은 0건입니다.
@@ -181,12 +181,13 @@ docker compose exec -T backend npm run smoke:response
 docker compose exec -T backend npm run smoke:replay
 docker compose exec -T backend npm run smoke:analytics
 docker compose exec -T backend npm run smoke:security
+docker compose exec -T backend npm run smoke:console
 npx playwright install chromium
 npx playwright test --config frontend/playwright.config.ts
 ```
 
-Vitest/Supertest 및 실제 Socket/HTTP 클라이언트 테스트 **168개**가 통과했습니다. Repository 더블 검증과 실제 PostgreSQL 검증을 구분합니다. 실제 Compose smoke 6종은 기존 수신·필터·응답 설정·Replay와 신규 Analytics를 확인합니다. Analytics는 실제 HTTP 수신 후 DB에 명시적 시각/상태/시도 fixture를 설정하여 UTC·offset·부분 시간·종료 경계, Endpoint 격리, P95, 빈 값, 원문 미노출을 확인합니다. Security smoke는 키 해시·만료·폐기, 사용자별 REST/Socket/Replay/통계 격리, 동시 수신/보관 한도, pin 보존과 감사 metadata도 검증합니다. 각 smoke는 자신의 데이터를 정리합니다.
-Compose 기반 Playwright **9개**는 기존 8개 회귀와 사용자 콘솔의 키 발급·소유권·운영 정책·만료·URL 재발급·삭제·감사 및 데스크톱/모바일 넘침을 확인합니다. 운영 한도를 유지하면서 남은 RateLimit이 부족하면 테스트 fixture가 다음 창을 기다립니다. E2E는 실제 Endpoint와 테스트 요청을 남기며 화면 수치는 DB 데이터만 사용합니다. Phase 7 소유권 migration 전후 Endpoint **87개**, 요청 **520건**, Replay 작업 **12건**, 시도 **17건**과 원문/파싱 지문이 일치했습니다. 기존 87개 Endpoint의 수동 보관도 유지했습니다. CI에 Security smoke를 추가했으며 원격 CI 실행은 미검증입니다. 과거 Phase의 검증은 [진행 기록](docs/PROGRESS.md)에 유지합니다.
+Vitest/Supertest 및 실제 Socket/HTTP 클라이언트 테스트 **185개**가 통과했습니다. Repository 더블 검증과 실제 PostgreSQL 검증을 구분합니다. 실제 Compose smoke 7종은 기존 수신·필터·응답 설정·Replay와 신규 Analytics를 확인합니다. Analytics는 실제 HTTP 수신 후 DB에 명시적 시각/상태/시도 fixture를 설정하여 UTC·offset·부분 시간·종료 경계, Endpoint 격리, P95, 빈 값, 원문 미노출을 확인합니다. Security smoke는 키 해시·만료·폐기, 사용자별 REST/Socket/Replay/통계 격리, 동시 수신/보관 한도, pin 보존과 감사 metadata도 검증합니다. 각 smoke는 자신의 데이터를 정리합니다.
+Compose 기반 Playwright **10개**는 기존 기능 회귀와 Phase 8 UI 검증 및 사용자 콘솔의 키 발급·소유권·운영 정책·만료·URL 재발급·삭제·감사 및 데스크톱/모바일 넘침을 확인합니다. 운영 한도를 유지하면서 남은 RateLimit이 부족하면 테스트 fixture가 다음 창을 기다립니다. E2E는 실제 Endpoint와 테스트 요청을 남기며 화면 수치는 DB 데이터만 사용합니다. Phase 7 소유권 migration 전후 Endpoint **87개**, 요청 **520건**, Replay 작업 **12건**, 시도 **17건**과 원문/파싱 지문이 일치했습니다. 기존 87개 Endpoint의 수동 보관도 유지했습니다. CI에 Security/Console smoke를 추가했으며 원격 CI 실행은 미검증입니다. 과거 Phase의 검증은 [진행 기록](docs/PROGRESS.md)에 유지합니다.
 
 ## 보안·보관 정책 및 제약
 - 관리자가 발급하는 사용자 키와 소유권을 지원합니다. ADMIN_KEY 공유자는 전체 관리 권한을 갖습니다. 공개 가입·비밀번호·SSO·쿠키 세션은 제공하지 않습니다.
@@ -202,4 +203,14 @@ Compose 기반 Playwright **9개**는 기존 8개 회귀와 사용자 콘솔의 
 - 배포된 서비스가 없습니다. 실제 HTTPS·운영 프록시·공유 Rate Limit·디스크/백업 복구 등은 [공개 배포 점검](docs/SECURITY.md)을 따라 별도 검증해야 합니다.
 - 2026-11-27 실행한 `npm audit` 및 `npm audit --omit=dev`는 모두 0건입니다. Phase 7은 새 의존성을 추가하지 않았으며 Compose의 npm ci도 0건을 보고했습니다. 로컬 backend 이미지는 테스트 실행을 위해 개발 의존성도 포함합니다.
 
-스크린샷: [데스크톱](docs/screenshots/phase7-desktop.png) · [모바일](docs/screenshots/phase7-mobile.png). 다음 단계는 **Phase 8 UI/UX 및 성능**입니다.
+스크린샷: [Dark](docs/screenshots/phase8-dark-desktop.png) · [Light](docs/screenshots/phase8-light-desktop.png) · [모바일](docs/screenshots/phase8-mobile.png). 다음 단계는 **Phase 9 테스트 및 포트폴리오 마무리**입니다.
+
+
+## Phase 8 화면 및 조회 최적화
+요청 모니터·통계 분석·응답/테스트·Replay·보안/운영을 탭으로 전환합니다. 방향키와 Home/End로 이동하고, 모바일 Endpoint 메뉴는 Escape로 닫습니다. 메뉴 선택 후 버튼으로 포커스가 돌아갑니다. Endpoint 이름 검색과 40개씩 더 보기, 요청 30건 페이지와 제한된 스크롤을 제공합니다.
+
+처음 여는 화면의 코드를 지연 로딩하며 숨겨진 Analytics/Replay의 주기 조회를 중단합니다. 실시간 수신은 Endpoint 목록을 다시 받지 않고 적용된 요청 검색만 갱신합니다. 다른 화면에서 수신된 요청은 모니터로 돌아올 때 동기화합니다. 테마 설정만 localStorage의 `hookscope.theme`에 저장하며 관리 키·본문은 저장하지 않습니다. 외부 웹 폰트 요청을 제거했습니다.
+
+`smoke:console`은 실제 PostgreSQL의 SQL fixture 5,000건으로 첫 페이지·100번째 페이지·동일 시각 안정 정렬·필터·30건 메타데이터 응답을 확인합니다. 0007은 요청/Replay/감사의 시간+UUID 인덱스 4개를 추가합니다. 첫 페이지는 새 인덱스를 사용했고 깊은 페이지는 비용 기반으로 순차 스캔과 정렬을 선택했습니다. 강제 인덱스나 범용 처리량 개선 수치를 주장하지 않습니다. OFFSET 및 부분 문자열 검색은 대규모 데이터에서 여전히 비용이 있습니다.
+
+Playwright 10개는 기존 기능과 테마 재접속, 키보드 탐색, 모바일 포커스/넘침, Endpoint 검색, 숨겨진 Replay 조회 중단, 수신 시 Endpoint 재조회 없음, HTML 프록시 오류의 안전한 표시를 검증합니다. 오류 응답 가로채기는 UI 테스트 더블이며 HTTP 수신·저장·권한·Replay는 실제 Compose 경로로 검증합니다. 대비 검증은 두 테마의 기본 본문 색상 표본이며 전체 WCAG 적합성 검증은 아닙니다.

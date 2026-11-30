@@ -37,3 +37,4 @@ jobs:
       - run: npm run smoke:replay -w backend
       - run: npm run smoke:analytics -w backend
       - run: npm run smoke:security -w backend
+      - run: npm run smoke:console -w backend

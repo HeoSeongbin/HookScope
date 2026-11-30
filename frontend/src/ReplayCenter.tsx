@@ -5,7 +5,7 @@ type Api=(path:string,options?:RequestInit)=>Promise<unknown>;
 type Job={id:string;originalRequestId:string;status:string;maxAttempts:number;lastError:string|null;createdAt:string;enqueuePending?:boolean};
 type Attempt={id:string;number:number;requestId:string;status:string;errorCode:string|null;responseStatus:number|null;responseBody:string|null;durationMs:number|null;captured:boolean};
 const labels:Record<string,string>={PENDING:'큐 등록 대기',QUEUED:'대기',RUNNING:'전송 중',RETRYING:'재시도 대기',SUCCEEDED:'성공',FAILED:'실패',CANCELLED:'취소',UNKNOWN:'결과 불확실'};
-export function ReplayCenter({endpointId,selected,api,inspect}:{endpointId:string;selected:Capture|null;api:Api;inspect:(id:string)=>Promise<void>}){
+export function ReplayCenter({endpointId,selected,api,inspect,enabled=true}:{enabled?:boolean;endpointId:string;selected:Capture|null;api:Api;inspect:(id:string)=>Promise<void>}){
  const [items,setItems]=useState<Job[]>([]),[job,setJob]=useState<Job|null>(null),[attempts,setAttempts]=useState<Attempt[]>([]),[original,setOriginal]=useState<Capture|null>(null);
  const [page,setPage]=useState(1),[total,setTotal]=useState(0),[filter,setFilter]=useState(''),[chosen,setChosen]=useState(''),[max,setMax]=useState(3),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const generation=useRef(0),mounted=useRef(true),pending=useRef<{requestId:string;key:string}|null>(null);
@@ -18,7 +18,8 @@ export function ReplayCenter({endpointId,selected,api,inspect}:{endpointId:strin
    setItems(list.items);setTotal(list.total);setJob(detail);setAttempts(history?.items??[]);setError('');
   }catch(e){if(mounted.current&&version===generation.current)setError((e as Error).message);}
  },[api,endpointId,page,filter,chosen]);
- useEffect(()=>{mounted.current=true;void refresh();const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh();},2000);return()=>{mounted.current=false;generation.current++;clearInterval(timer);};},[refresh]);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;generation.current++;};},[]);
+ useEffect(()=>{if(!enabled)return;void refresh();const visible=()=>{if(document.visibilityState==='visible')void refresh();};const timer=setInterval(visible,2000);document.addEventListener('visibilitychange',visible);return()=>{generation.current++;clearInterval(timer);document.removeEventListener('visibilitychange',visible);};},[refresh,enabled]);
  useEffect(()=>{let current=true;setOriginal(null);if(job)void api(`/requests/${job.originalRequestId}`).then(value=>{if(current)setOriginal(value as Capture);}).catch(()=>{});return()=>{current=false;};},[api,job?.originalRequestId]);
  async function run(){
   if(!selected||busy)return;setBusy(true);setError('');

@@ -16,7 +16,8 @@
     "smoke:replay": "tsx src/replaySmoke.ts",
     "smoke:analytics": "tsx src/analyticsSmoke.ts",
     "cleanup": "tsx src/cleanup.ts",
-    "smoke:security": "tsx src/securitySmoke.ts"
+    "smoke:security": "tsx src/securitySmoke.ts",
+    "smoke:console": "tsx src/consoleSmoke.ts"
   },
   "dependencies": {
     "bullmq": "^5.81.6",

@@ -1,4 +1,10 @@
-# Phase 1–7 검증
+# Phase 1–8 검증
+
+## Phase 8 추가 검증
+- 단위: 동일 키 20개 탭의 인증/권한 조회 중복 제거, 다른 키·다음 이벤트 재검사·DB 실패·끊긴 연결 전달 거부. 테마/키보드, JSON·빈 응답·HTML·429/Retry-After 오류.
+- `smoke:console`: 실제 SQL 5,000건, 30건/100번째 페이지·동일 시각 UUID 정렬·Method 필터·원문 미포함 목록, 인덱스 유효성과 첫/깊은 페이지 계획. HTTP 수신은 기존 6종 smoke로 별도 검증한다.
+- Playwright: 기존 회귀 9개와 테마·키보드·모바일 포커스/넘침·검색/DOM 제한·숨겨진 Replay 조회 중단·실시간 목록만 재조회·안전한 프록시 오류·비밀 storage 미저장. 프록시 응답 가로채기는 UI 더블이며 나머지는 실제 Compose 경로다. 기본 본문 대비 표본 4.5 이상을 전체 WCAG 검증으로 표현하지 않는다.
+- Phase 8 Dark/Light 데스크톱 및 390px 모바일 화면을 확인한다. 이전 Phase 스크린샷은 당시 이력이다.
 
 ## 자동화
 1. Vitest/Supertest: 관리 인증, 생성 토큰, JSON 원본 바이트, 중복 Query, 비밀 헤더 마스킹, malformed JSON, GET/PUT/PATCH/DELETE, 256KiB 초과, DB 실패, 토큰/메서드 거부, 입력 검증, live/ready, Text/Form/Binary 파싱, 중복 헤더 및 프로토타입 키.
