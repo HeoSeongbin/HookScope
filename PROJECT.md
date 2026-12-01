@@ -1,6 +1,6 @@
 # HookScope — 요구사항 및 아키텍처
 
-Webhook Testing & Monitoring Platform. 실제 HTTP 요청을 수신하고 PostgreSQL에 영속 저장하여 개발자가 내용을 분석하는 포트폴리오 프로젝트다.
+Webhook Testing & Monitoring Platform. 실제 HTTP 요청을 수신하고 PostgreSQL에 영속 저장하여 개발자가 내용을 분석하는 플랫폼이다.
 
 ## 이번 범위
 Phase 0–7의 수신·원본 보존·소유권·Replay·운영 정책을 유지하고 Phase 8 UI/UX 및 성능을 개선한다. 화면별 탭·Dark/Light/System·반응형·키보드 탐색, 지연 로딩과 숨겨진 화면의 조회 중단, 이벤트별 중복 권한 조회 제거, 안정 정렬 인덱스를 적용한다. 공개 회원가입·비밀번호·외부 Replay·Phase 9 작업은 포함하지 않는다.
@@ -37,7 +37,7 @@ ADMIN_KEY(32자 이상)는 전체 관리 권한의 bootstrap 관리자 키다. �
 신규 Endpoint 기본 보관은 7일이고 기존 Endpoint는 수동 보관을 유지한다. DB 기반 수신/보관 한도와 제한된 자동 정리를 적용한다. 실제 디스크 전체 용량·HTTPS·복구 훈련·멀티 인스턴스는 별도 검증이 필요하며 공개 서비스 준비 완료로 간주하지 않는다.
 
 ## 향후 Phase 및 최종 조건
-2: Socket.IO 인증 Room·재연결 REST 동기화. 3: 검색·필터·JSON Tree. 4: 응답 설정·자체 Test Sender. 5: BullMQ Internal Replay·시도 기록·백오프. 6: 실제 DB 기반 통계. 7: 사용자별 권한·만료·보관·감사(이번 구현). 8: 테마·접근성·성능. 9: E2E·공개 포트폴리오 문서 및 시연.
+2: Socket.IO 인증 Room·재연결 REST 동기화. 3: 검색·필터·JSON Tree. 4: 응답 설정·자체 Test Sender. 5: BullMQ Internal Replay·시도 기록·백오프. 6: 실제 DB 기반 통계. 7: 사용자별 권한·만료·보관·감사. 8: 테마·접근성·성능. 9: E2E·사용 문서 및 검증 정리.
 Replay는 PostgreSQL 작업/시도 이력과 멱등성 제약을 함께 설계하며 Job ID만 신뢰하지 않는다. 외부 전송은 허용 목록, DNS/IP 검증, redirect 금지, timeout 및 응답 크기 제한 후 별도 제공한다.
 Socket.IO는 DB 저장 이후 식별자 이벤트만 발행하고 REST 재조회가 정합성의 기준이 된다. 멀티 인스턴스에서는 Redis adapter와 공유 rate limiter가 필요하다.
 최종 완료는 사용자 원문 28절의 전체 기능 및 테스트 조건을 충족한 시점이며, 현재는 Phase 0–7의 구현 및 명시한 검증 범위만 완료로 평가한다.

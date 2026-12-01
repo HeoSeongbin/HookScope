@@ -203,7 +203,7 @@ Compose 기반 Playwright **10개**는 기존 기능 회귀와 Phase 8 UI 검증
 - 배포된 서비스가 없습니다. 실제 HTTPS·운영 프록시·공유 Rate Limit·디스크/백업 복구 등은 [공개 배포 점검](docs/SECURITY.md)을 따라 별도 검증해야 합니다.
 - 2026-11-27 실행한 `npm audit` 및 `npm audit --omit=dev`는 모두 0건입니다. Phase 7은 새 의존성을 추가하지 않았으며 Compose의 npm ci도 0건을 보고했습니다. 로컬 backend 이미지는 테스트 실행을 위해 개발 의존성도 포함합니다.
 
-스크린샷: [Dark](docs/screenshots/phase8-dark-desktop.png) · [Light](docs/screenshots/phase8-light-desktop.png) · [모바일](docs/screenshots/phase8-mobile.png). 다음 단계는 **Phase 9 테스트 및 포트폴리오 마무리**입니다.
+스크린샷: [Dark](docs/screenshots/phase8-dark-desktop.png) · [Light](docs/screenshots/phase8-light-desktop.png) · [모바일](docs/screenshots/phase8-mobile.png). 다음 단계는 **Phase 9 테스트 및 문서 정리**입니다.
 
 
 ## Phase 8 화면 및 조회 최적화
