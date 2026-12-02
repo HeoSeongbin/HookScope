@@ -1,7 +1,6 @@
+import {getTestSettings,screenshotPath} from '../testSupport';
 import {test,expect} from './consoleTest';
-import {readFileSync,mkdirSync} from 'node:fs';
-const env=readFileSync(new URL('../../.env',import.meta.url),'utf8');
-const key=env.match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+const {adminKey:key}=getTestSettings();
 test('create endpoint, capture real HTTP, inspect headers and raw body',async({page,request})=>{
  await page.goto('/');
  await page.getByLabel('개발용 관리 키').fill(key);
@@ -24,9 +23,8 @@ test('create endpoint, capture real HTTP, inspect headers and raw body',async({p
  await page.getByRole('button',{name:'Raw',exact:true}).click();
  await expect(page.locator('pre')).toContainText('{ "event":');
  await page.getByRole('button',{name:'Body',exact:true}).click();
- mkdirSync(new URL('../../docs/screenshots/',import.meta.url),{recursive:true});
- await page.screenshot({path:new URL('../../docs/screenshots/phase1-desktop.png',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'),fullPage:true});
+ await page.screenshot({path:screenshotPath('phase1-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.screenshot({path:new URL('../../docs/screenshots/phase1-mobile.png',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'),fullPage:true});
+ await page.screenshot({path:screenshotPath('phase1-mobile.png'),fullPage:true});
 });

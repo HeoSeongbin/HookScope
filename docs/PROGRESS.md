@@ -1,7 +1,24 @@
-# 개발 상태 — 2026-12-01
+# 개발 상태 — 2026-12-02
 
 ## 현재 Phase
-**Phase 0–8 구현·검증 완료. 다음 미완료 단계는 Phase 9 테스트 및 문서 정리다.** 관리자 발급 사용자 키를 사용하는 로컬 Compose 플랫폼이며 공개 운영 준비 완료를 의미하지 않는다. 과거 Phase 기록의 미완료/커밋 전 문구는 당시 이력이다.
+**Phase 0–8 기능 완료. Phase 9 테스트·문서 정리의 구현 및 로컬 검증을 마쳤으며 원격 GitHub Actions 실행은 미검증이다.** 공개 운영 준비 완료를 의미하지 않는다. 과거 Phase 기록의 미완료/커밋 전 문구는 당시 이력이다.
+
+## Phase 9 구현 및 로컬 검증 (2026-12-02)
+- 기준 커밋 23652bd, 시작 Git 변경 없음. 필수 문서·원문 Phase 9·실제 소스/CI/테스트를 비교했다. 사용자 요청으로 정리된 범위에 따라 테스트·사용 문서·검증 재현만 수행했으며 이번 변경은 아직 커밋·푸시하지 않았다. 시작 185개 테스트 통과.
+- 영향 분석: 제품 수신·파싱·DB 저장·실시간·Replay 서비스/Worker·권한/외부 HTTP 보안 로직과 DB 스키마는 변경하지 않았다. Compose 호스트 API/DB 포트만 기본값을 유지한 채 설정 가능하게 하여 기존 개발 환경과 독립 검증을 병행한다.
+- `npm run verify`를 추가했다. 앱과 E2E 설정/소스의 TypeScript 검사 → ESLint → Vitest → Production Build를 순서대로 실행하고 실패 시 중단한다. **197/197 테스트 통과:** 기존 185개 + 환경변수 키 우선/fallback·키 누락/길이·자격 증명/경로/query/fragment URL 거부 12개. Repository 더블 및 로컬 HTTP/Socket 검증은 실제 PostgreSQL과 구분한다.
+- 모든 E2E의 키·주소 설정을 공통화했다. `.env` 없는 CI 환경변수를 지원하고 기본 로컬 fallback은 유지한다. Phase 2/3도 공통 RateLimit 예산 fixture를 사용한다. 브라우저 보고서/화면은 ignored 경로에 저장해 기존 문서 이미지를 덮어쓰지 않는다. 자동 trace/video/실패 screenshot은 비활성화했다.
+- `npm run verify:clean`을 추가하고 **빈 DB/Redis의 독립 Compose 프로젝트에서 전체 통과**했다. 무작위 키/암호, 별도 18088/13000/15432/16379 포트, 5개 서비스 healthy, migration 0001–0007 및 재실행, 실제 DB smoke 7종, 브라우저 E2E를 확인했다. 실행 후 자기 임시 컨테이너/네트워크/DB·Redis 볼륨 삭제까지 확인했고 기존 HookScope DB는 사용하지 않았다.
+- **실제 DB smoke 7/7 통과:** 수신→Raw/Parsed SQL→Socket/REST, 필터/페이지, 응답/Test Sender, Redis/BullMQ Replay, Analytics, 사용자별 보안/정책/감사/삭제, 5,000건 Console 쿼리. 이번 빈 DB의 깊은 OFFSET는 인덱스를 선택했다(1.628ms 로컬 표본). Phase 8의 다른 데이터 분포에서 선택한 순차 스캔과 구분하며 일반 성능 수치로 해석하지 않는다.
+- **Playwright 11/11 통과(1.2분):** 기존 10개 회귀 + 실제 바이너리 수신→브라우저 `.bin` 다운로드 바이트 비교→실제 Worker 성공→재수신 바이트/중복 Query/Parsed null 확인→종료 Endpoint 이력 삭제. 새 시나리오는 자기 fixture를 정리하고 기존 시나리오 fixture도 임시 볼륨과 함께 정리됐다. Socket 중복/프록시 오류만 명시적 더블이며 원본 수신/재전송/SQL 검증은 실제 경로다.
+- CI에 독립 Compose/Chromium browser job과 보고서·명시적 화면 7일 보관을 추가했다. 로컬에서 같은 명령은 통과했으나 **원격 Actions와 Linux runner 실행은 아직 미검증**이다. 성공한 원격 실행 전에는 Phase 9 전체 CI 검증 완료로 처리하지 않는다.
+- README의 Light 미지원·로컬 `.env` 기생성·migration 범위·응답 설정 감사 부재 등 실제 구현과 다른 설명을 바로잡았다. USAGE/VERIFICATION 가이드, 수신·저장·알림·재전송 흐름 및 시퀀스 다이어그램, 재현/문제 해결 절차, 새 환경 Dark/Light/390px 스크린샷을 추가했다. ADR-029 기록.
+
+## Phase 9에서 해결한 문제 및 남은 검증
+- 기존 테스트가 `.env`와 localhost:8088에 고정되어 CI에서 재현할 수 없었고 스크린샷이 과거 문서를 덮어썼다. 공통 환경 설정·별도 출력 경로와 빈 DB 실행으로 해결했다.
+- 처음 E2E 타입 검사에 포함하면서 공통 fixture의 Page/WebSocketRoute 타입 재노출 누락이 발견되어 수정했다. 검증 스크립트의 Node 전역 Lint 오류도 명시적 import로 수정한 후 전체 정적 검사/테스트/빌드가 통과했다.
+- 임시 frontend/API를 같은 호스트 포트로 지정한 의도적 실패 실험에서 nonzero 종료와 자기 컨테이너/네트워크/볼륨 정리를 확인했다. 정상 경로 통과와 실패 경로 검증을 구분한다.
+- 다음 번호의 Phase는 정의되어 있지 않다. 다음 작업은 사용자 요청에 따른 커밋·푸시 이후 원격 Actions 결과 확인이다. 공개 HTTPS·다중 노드·대규모 부하·운영 백업 복구·전체 WCAG 검증은 별도 범위로 남는다.
 
 ## 문서 정리 (2026-12-01)
 - 프로젝트 소개와 Phase 9 범위를 플랫폼 기능·테스트·사용 문서 중심으로 정리했다. 소스 코드와 기능은 변경하지 않았다.

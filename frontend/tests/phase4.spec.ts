@@ -1,7 +1,6 @@
+import {getTestSettings,screenshotPath} from '../testSupport';
 import {test,expect} from './consoleTest';
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
-const key=readFileSync(new URL('../../.env',import.meta.url),'utf8').match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+const {adminKey:key}=getTestSettings();
 
 test('custom response and real Test Sender preserve endpoint settings and request history',async({page,request})=>{
  await page.goto('/');await page.getByLabel('개발용 관리 키').fill(key);await page.getByRole('button',{name:'관리 콘솔 열기'}).click();
@@ -14,7 +13,7 @@ test('custom response and real Test Sender preserve endpoint settings and reques
  await page.getByRole('button',{name:'수신 요청 상세 열기'}).click();await expect(page.locator('.inspector pre')).toContainText('phase4.test');
  await page.getByRole('button',{name:'Query',exact:true}).click();await expect(page.locator('.inspector .kv-row')).toHaveCount(2);
  await page.getByRole('button',{name:'Response',exact:true}).click();await expect(page.locator('.inspector pre')).toContainText('phase4 rejected');await expect(page.locator('.inspector pre')).toContainText('150');
- await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase4-desktop.png',import.meta.url)),fullPage:true});await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase4-mobile.png',import.meta.url)),fullPage:true});await page.setViewportSize({width:1440,height:1000});
+ await page.screenshot({path:screenshotPath('phase4-desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:screenshotPath('phase4-mobile.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});
  await page.getByRole('tab',{name:'응답·테스트',exact:true}).click();await page.getByRole('button',{name:'응답 설정',exact:true}).click();await page.getByLabel('응답 Status',{exact:true}).fill('204');await page.getByLabel('응답 Body',{exact:true}).fill('');await page.getByLabel('응답 지연').fill('0');await page.getByRole('button',{name:'응답 설정 저장'}).click();await expect(page.getByText('응답 설정을 저장했습니다. 다음 수신 요청부터 적용됩니다.')).toBeVisible();
  await page.getByRole('button',{name:'테스트 전송',exact:true}).click();await page.getByRole('button',{name:'테스트 요청 보내기'}).click();await expect(page.locator('.test-result')).toContainText('HTTP 204');
  await page.getByRole('button',{name:'응답 설정',exact:true}).click();await page.getByLabel('응답 모드').selectOption('DEFAULT');await page.getByRole('button',{name:'응답 설정 저장'}).click();await expect(page.getByText('응답 설정을 저장했습니다. 다음 수신 요청부터 적용됩니다.')).toBeVisible();

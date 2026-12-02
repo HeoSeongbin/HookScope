@@ -1,7 +1,6 @@
+import {getTestSettings,screenshotPath} from '../testSupport';
 import {test,expect} from './consoleTest';
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
-const key=readFileSync(new URL('../../.env',import.meta.url),'utf8').match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+const {adminKey:key}=getTestSettings();
 
 test('workspace themes, keyboard navigation, bounded catalog and visible-only refresh',async({page,request})=>{
  const calls:string[]=[];page.on('request',r=>{if(r.url().includes('/api/v1/'))calls.push(new URL(r.url()).pathname);});
@@ -19,12 +18,12 @@ test('workspace themes, keyboard navigation, bounded catalog and visible-only re
  for(const theme of ['light','dark']){
   await page.getByLabel('화면 테마').selectOption(theme);
   const ratio=await page.evaluate(()=>{const c=getComputedStyle(document.body),rgb=(v:string)=>v.match(/[\d.]+/g)!.slice(0,3).map(Number),lum=(v:number[])=>v.map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;}).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0);const a=lum(rgb(c.color)),b=lum(rgb(c.backgroundColor));return(Math.max(a,b)+.05)/(Math.min(a,b)+.05);});expect(ratio).toBeGreaterThanOrEqual(4.5);
-  await page.screenshot({path:fileURLToPath(new URL(`../../docs/screenshots/phase8-${theme}-desktop.png`,import.meta.url)),fullPage:true});
+  await page.screenshot({path:screenshotPath(`phase8-${theme}-desktop.png`),fullPage:true});
  }
  const monitor=page.getByRole('tab',{name:'요청 모니터',exact:true});await monitor.focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('tab',{name:'통계 분석',exact:true})).toBeFocused();await expect(page.getByTestId('analytics-count')).toHaveText('1');
  await page.keyboard.press('End');await expect(page.getByRole('tab',{name:'보안·운영',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(monitor).toBeFocused();
  await page.getByRole('tab',{name:'Replay',exact:true}).click();await expect(page.getByLabel('Replay 상태 필터')).toBeVisible();await monitor.click();await page.waitForTimeout(300);const replays=calls.filter(p=>p.endsWith('/replays')).length;await page.waitForTimeout(2300);expect(calls.filter(p=>p.endsWith('/replays')).length).toBe(replays);
  await page.route('**/api/v1/endpoints/*/requests?*',route=>route.fulfill({status:503,contentType:'text/html',body:'PRIVATE_PROXY_BODY'}));await page.getByRole('button',{name:'새로고침',exact:true}).click();await expect(page.getByRole('alert')).toBeVisible();await expect(page.getByRole('alert')).not.toContainText('PRIVATE_PROXY_BODY');await page.unroute('**/api/v1/endpoints/*/requests?*');await page.getByRole('button',{name:'새로고침',exact:true}).click();await expect(page.locator('.request')).toHaveCount(1);
- await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Endpoint 선택',exact:true}).click();await expect(page.getByLabel('Endpoint 찾기')).toBeFocused();await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Endpoint 선택',exact:true})).toBeFocused();await page.getByRole('button',{name:'Endpoint 선택',exact:true}).click();await page.getByRole('button',{name,exact:true}).click();await expect(page.getByRole('button',{name:'Endpoint 선택',exact:true})).toBeFocused();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase8-mobile.png',import.meta.url)),fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Endpoint 선택',exact:true}).click();await expect(page.getByLabel('Endpoint 찾기')).toBeFocused();await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Endpoint 선택',exact:true})).toBeFocused();await page.getByRole('button',{name:'Endpoint 선택',exact:true}).click();await page.getByRole('button',{name,exact:true}).click();await expect(page.getByRole('button',{name:'Endpoint 선택',exact:true})).toBeFocused();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:screenshotPath('phase8-mobile.png'),fullPage:true});
  const stored=await page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));expect(JSON.stringify(stored)).not.toContain(key);expect(Object.keys(stored.local)).toEqual(['hookscope.theme']);await page.getByRole('button',{name:'로그아웃',exact:true}).click();await expect(page.getByLabel('개발용 관리 키')).toBeVisible();await expect(page.getByLabel('화면 테마')).toHaveValue('dark');
 });

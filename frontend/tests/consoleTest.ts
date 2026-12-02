@@ -1,7 +1,7 @@
+import {getTestSettings} from '../testSupport';
 import {test as base,expect} from '@playwright/test';
-import {readFileSync} from 'node:fs';
 import {setTimeout as delay} from 'node:timers/promises';
-const key=readFileSync(new URL('../../.env',import.meta.url),'utf8').match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+const {adminKey:key}=getTestSettings();
 // One Compose proxy IP is shared by the suite. Respect the real production limiter.
 export const test=base.extend<{managementBudget:void}>({managementBudget:[async({request},use)=>{
  const deadline=Date.now()+65000;
@@ -16,3 +16,4 @@ export const test=base.extend<{managementBudget:void}>({managementBudget:[async(
  await use();
 },{auto:true,timeout:75000}]});
 export {expect};
+export type {Page,WebSocketRoute} from '@playwright/test';

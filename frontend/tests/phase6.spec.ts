@@ -1,7 +1,6 @@
+import {getTestSettings,screenshotPath} from '../testSupport';
 import {test,expect} from './consoleTest';
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
-const key=readFileSync(new URL('../../.env',import.meta.url),'utf8').match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+const {adminKey:key}=getTestSettings();
 test('analytics visualizes real captures, endpoint isolation, empty ranges and global summary',async({page,request})=>{
  await page.goto('/');await page.getByLabel('개발용 관리 키').fill(key);await page.getByRole('button',{name:'관리 콘솔 열기'}).click();
  const name='Phase 6 분석 '+Date.now();await page.getByLabel('엔드포인트 이름').fill(name);await page.getByTitle('엔드포인트 생성').click();await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
@@ -22,5 +21,5 @@ test('analytics visualizes real captures, endpoint isolation, empty ranges and g
  const summary=await request.get('/api/v1/dashboard/summary',{headers:{Authorization:`Bearer ${key}`}}).then(r=>r.json());expect(summary.totals.requests).toBeGreaterThanOrEqual(4);expect(summary.timeline.reduce((sum:number,row:{count:number})=>sum+row.count,0)).toBe(summary.totals.requests);
  await panel.locator('.analytics-recent').filter({hasText:foreignId.slice(0,8)}).first().click();await expect(page.locator('.inspector .panel-title')).toContainText(foreignId.slice(0,8));await page.getByRole('tab',{name:'통계 분석',exact:true}).click();await expect(panel.getByTestId('analytics-count')).toHaveText('1');
  await page.getByRole('button',{name,exact:true}).click();await expect(panel.getByTestId('analytics-count')).toHaveText('3');
- await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase6-desktop.png',import.meta.url)),fullPage:true});await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase6-mobile.png',import.meta.url)),fullPage:true});
+ await page.screenshot({path:screenshotPath('phase6-desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:screenshotPath('phase6-mobile.png'),fullPage:true});
 });

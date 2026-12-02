@@ -1,4 +1,10 @@
-# Phase 1–8 검증
+# Phase 1–9 검증
+
+## Phase 9 새 환경 검증
+- `npm run verify`: 앱/E2E 타입 검사·Lint·197개 단위/HTTP 테스트·Production Build. 환경변수 키 우선/로컬 fallback, 누락/짧은 키와 자격 증명/경로가 포함된 origin 거부를 추가했다.
+- `npm run verify:clean`: 임의의 독립 Compose 프로젝트와 빈 PostgreSQL/Redis에서 5개 서비스 준비·migration 및 재실행·DB smoke 7종·E2E 11개, 자기 컨테이너/볼륨 정리. 일반 개발 DB와 `.env`를 사용하지 않는다.
+- 신규 브라우저 시나리오: 실제 바이너리 수신 → 브라우저 원본 `.bin` 다운로드 바이트 비교 → 실제 Worker 성공 → 재수신 Raw 바이트/중복 Query/Parsed null → 종료 이력 graph 삭제. 기존 수신·권한·UI 기능을 함께 회귀한다.
+- CI에 독립 Compose 브라우저 job과 보고서/명시적 화면 보관을 추가했다. 원격 실행은 아직 미검증이다. 실행 절차는 USAGE.md, 계층별 범위는 VERIFICATION.md를 따른다.
 
 ## Phase 8 추가 검증
 - 단위: 동일 키 20개 탭의 인증/권한 조회 중복 제거, 다른 키·다음 이벤트 재검사·DB 실패·끊긴 연결 전달 거부. 테마/키보드, JSON·빈 응답·HTML·429/Retry-After 오류.

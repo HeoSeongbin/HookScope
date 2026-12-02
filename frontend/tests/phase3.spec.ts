@@ -1,8 +1,6 @@
-import {test,expect,type Page} from '@playwright/test';
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
-const env=readFileSync(new URL('../../.env',import.meta.url),'utf8');
-const key=env.match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+import {getTestSettings,screenshotPath} from '../testSupport';
+import {test,expect,type Page} from './consoleTest';
+const {adminKey:key}=getTestSettings();
 async function login(page:Page){await page.goto('/');await page.getByLabel('개발용 관리 키').fill(key);await page.getByRole('button',{name:'관리 콘솔 열기'}).click();}
 
 test('filters stay active during live updates; inspector preserves structure, copy and raw bytes',async({page,request,context})=>{
@@ -26,8 +24,8 @@ test('filters stay active during live updates; inspector preserves structure, co
  await page.getByRole('button',{name:'Headers',exact:true}).click();await page.getByLabel('헤더 검색').fill('x-trace');await expect(page.locator('.kv-row')).toHaveCount(1);
  await page.getByRole('button',{name:'헤더 전체 복사'}).click();expect((await page.evaluate(()=>navigator.clipboard.readText())).toLowerCase()).toContain('x-trace: phase3-copy');
  await page.getByRole('button',{name:'Query',exact:true}).click();await expect(page.locator('.kv-row')).toHaveCount(2);await expect(page.locator('.kv-list')).toContainText('one');await expect(page.locator('.kv-list')).toContainText('two');
- await page.getByRole('button',{name:'Body',exact:true}).click();await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase3-desktop.png',import.meta.url)),fullPage:true});
- await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase3-mobile.png',import.meta.url)),fullPage:true});
+ await page.getByRole('button',{name:'Body',exact:true}).click();await page.screenshot({path:screenshotPath('phase3-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:screenshotPath('phase3-mobile.png'),fullPage:true});
  await page.getByRole('button',{name:'초기화',exact:true}).click();await expect(page.locator('.request')).toHaveCount(4);
  const bytes=Buffer.from([0,255,128,10]);expect((await request.post(url,{headers:{'Content-Type':'application/octet-stream'},data:bytes})).status()).toBe(200);
  await expect(page.locator('.request')).toHaveCount(5);await page.locator('.request').first().click();await expect(page.locator('.binary-note')).toContainText('4 bytes');

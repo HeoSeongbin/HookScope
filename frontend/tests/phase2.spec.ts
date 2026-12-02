@@ -1,8 +1,6 @@
-import { test, expect, type Page, type WebSocketRoute } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-const env = readFileSync(new URL('../../.env', import.meta.url), 'utf8');
-const key = env.match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+import {getTestSettings,screenshotPath} from '../testSupport';
+import { test, expect, type Page, type WebSocketRoute } from './consoleTest';
+const {adminKey:key}=getTestSettings();
 
 async function login(page: Page) {
   await page.goto('/');
@@ -56,10 +54,10 @@ test('two tabs update automatically, duplicate events are ignored, reconnect rec
   await expect(page.locator('.request')).toHaveCount(2);
   await page.locator('.request').first().click();
   await expect(page.locator('pre')).toContainText('captured.while.disconnected');
-  await page.screenshot({ path: fileURLToPath(new URL('../../docs/screenshots/phase2-desktop.png', import.meta.url)), fullPage: true });
+  await page.screenshot({ path: screenshotPath('phase2-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: fileURLToPath(new URL('../../docs/screenshots/phase2-mobile.png', import.meta.url)), fullPage: true });
+  await page.screenshot({ path: screenshotPath('phase2-mobile.png'), fullPage: true });
   await page.getByTitle('로그아웃').click();
   await expect(page.getByLabel('개발용 관리 키')).toBeVisible();
   await tab2.close();

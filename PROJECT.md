@@ -3,7 +3,7 @@
 Webhook Testing & Monitoring Platform. 실제 HTTP 요청을 수신하고 PostgreSQL에 영속 저장하여 개발자가 내용을 분석하는 플랫폼이다.
 
 ## 이번 범위
-Phase 0–7의 수신·원본 보존·소유권·Replay·운영 정책을 유지하고 Phase 8 UI/UX 및 성능을 개선한다. 화면별 탭·Dark/Light/System·반응형·키보드 탐색, 지연 로딩과 숨겨진 화면의 조회 중단, 이벤트별 중복 권한 조회 제거, 안정 정렬 인덱스를 적용한다. 공개 회원가입·비밀번호·외부 Replay·Phase 9 작업은 포함하지 않는다.
+Phase 0–8 기능을 유지하고 Phase 9 테스트·사용 문서·검증 정리를 수행한다. 새 환경의 독립 Compose/빈 DB 실행, 앱과 E2E 타입 검사, 실제 DB 통합·브라우저 회귀, CI 브라우저 job과 재현 가이드를 제공한다. 공개 회원가입·외부 Replay·공개 배포·새 제품 기능은 추가하지 않는다.
 
 ## 기술 스택
 Node.js 24 LTS, TypeScript strict, Express 5, Drizzle ORM 및 node-postgres, PostgreSQL 17, Zod, Pino, React 19, Vite 8, Vitest 5, Supertest, Redis 7 및 BullMQ 5. 실제 설치 버전은 package-lock.json이 기준이다. Redis는 Replay 작업 전달에 사용하며 일반 수신 경로에서는 사용하지 않는다.
@@ -40,7 +40,7 @@ ADMIN_KEY(32자 이상)는 전체 관리 권한의 bootstrap 관리자 키다. �
 2: Socket.IO 인증 Room·재연결 REST 동기화. 3: 검색·필터·JSON Tree. 4: 응답 설정·자체 Test Sender. 5: BullMQ Internal Replay·시도 기록·백오프. 6: 실제 DB 기반 통계. 7: 사용자별 권한·만료·보관·감사. 8: 테마·접근성·성능. 9: E2E·사용 문서 및 검증 정리.
 Replay는 PostgreSQL 작업/시도 이력과 멱등성 제약을 함께 설계하며 Job ID만 신뢰하지 않는다. 외부 전송은 허용 목록, DNS/IP 검증, redirect 금지, timeout 및 응답 크기 제한 후 별도 제공한다.
 Socket.IO는 DB 저장 이후 식별자 이벤트만 발행하고 REST 재조회가 정합성의 기준이 된다. 멀티 인스턴스에서는 Redis adapter와 공유 rate limiter가 필요하다.
-최종 완료는 사용자 원문 28절의 전체 기능 및 테스트 조건을 충족한 시점이며, 현재는 Phase 0–7의 구현 및 명시한 검증 범위만 완료로 평가한다.
+최종 완료는 사용자 원문 28절의 전체 기능 및 테스트 조건을 충족한 시점이며, 현재는 Phase 0–8 기능과 Phase 9의 명시한 로컬 검증 범위를 완료로 평가한다. 원격 Actions·공개 운영 검증은 별도로 남는다.
 
 ## 테스트 전략
 파서/브라우저 이벤트 중복 방지 단위 테스트, Supertest 및 실제 Socket 클라이언트 통합 테스트, 실제 PostgreSQL HTTP→DB→Socket→REST 스모크 테스트, Compose 기반 브라우저 E2E를 구분한다. 타입 검사, ESLint, Production Build를 실행한다. 결과 및 차단 사항은 docs/PROGRESS.md 참조.

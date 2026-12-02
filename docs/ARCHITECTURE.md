@@ -1,4 +1,44 @@
-# Phase 1–8 아키텍처
+# Phase 1–9 아키텍처
+
+## 수신과 재전송의 책임 경계
+```mermaid
+flowchart LR
+  Client[외부 발신자] --> Ingest[수신 및 Raw/Parsed 분리]
+  UI[React 콘솔] --> Auth[신원 및 소유권 검사]
+  Auth --> Read[조회 및 운영 API]
+  Read --> DB[(PostgreSQL)]
+  Ingest -->|트랜잭션 저장| DB
+  Ingest -->|커밋 후 식별자| Socket[권한 확인 Socket Room]
+  Socket -->|REST 동기화| UI
+  Auth --> Replay[Replay 서비스]
+  Replay -->|Job 및 감사 영속화| DB
+  Replay -->|작업 ID 전달| Redis[(Redis / BullMQ)]
+  Redis --> Worker[별도 Worker]
+  Worker -->|시도 예약 및 관측 결과| DB
+  Worker -->|서명된 자체 HTTP / redirect 금지| Ingest
+```
+
+```mermaid
+sequenceDiagram
+  participant U as 인증된 사용자
+  participant A as Replay API
+  participant D as PostgreSQL
+  participant Q as Redis
+  participant W as Worker
+  participant H as 자체 수신 API
+  U->>A: 원본 ID + 멱등 키
+  A->>D: 소유권·quota 확인 + Job/감사 commit
+  A->>Q: Job ID enqueue
+  A-->>U: 202 / enqueuePending 여부
+  Q->>W: Job ID
+  W->>D: 잠금 + 시도/Request ID 예약
+  W->>H: Raw 바이트 + 중복 Query + 출처 증명
+  H->>D: quota + 고유 시도 수신 commit
+  H-->>W: 실제 HTTP 응답
+  W->>D: 관측 응답/오류 + 종료 또는 제한 재시도
+```
+
+Redis 전달 실패는 DB Job을 지우지 않고 조정자가 복구한다. 수신 저장 실패는 성공 응답하지 않으며 Socket 실패는 이미 커밋된 기록을 되돌리지 않는다. 이 흐름을 `verify:clean`의 독립 DB/큐와 브라우저 시나리오로 검증한다.
 
 ## Phase 8 화면 및 이벤트 비용
 consolePolicy.ts는 화면/테마/안전한 API 오류, useTheme.ts는 시스템 감지와 선호 저장을 담당한다. main.tsx는 화면 전환·목록·선택을 관리하고 도구/Replay/통계/운영은 lazy import한다. 숨겨진 주기 조회를 중단하고 모니터 복귀 시 dirty 수신을 REST로 동기화한다. 원본/파싱 데이터와 30건 페이지 API는 유지한다.

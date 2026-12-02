@@ -11,7 +11,10 @@
     "test": "npm run test -w backend",
     "dev:api": "npm run dev -w backend",
     "dev:web": "npm run dev -w frontend",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build",
+    "test:e2e": "playwright test --config frontend/playwright.config.ts",
+    "verify:clean": "node scripts/verify-compose.mjs"
   },
   "engines": {
     "node": ">=24.12.0"

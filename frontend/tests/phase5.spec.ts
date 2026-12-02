@@ -1,7 +1,6 @@
+import {getTestSettings,screenshotPath} from '../testSupport';
 import {test,expect} from './consoleTest';
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
-const key=readFileSync(new URL('../../.env',import.meta.url),'utf8').match(/^ADMIN_KEY=(.+)$/m)![1].trim();
+const {adminKey:key}=getTestSettings();
 test('Replay Center observes real Worker success, replay bytes, bounded failure attempts and original comparison',async({page,request})=>{
  await page.goto('/');await page.getByLabel('개발용 관리 키').fill(key);await page.getByRole('button',{name:'관리 콘솔 열기'}).click();
  const name=`Phase 5 Replay ${Date.now()}`;await page.getByLabel('엔드포인트 이름').fill(name);await page.getByTitle('엔드포인트 생성').click();await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
@@ -15,6 +14,6 @@ test('Replay Center observes real Worker success, replay bytes, bounded failure 
  await page.locator('.request').last().click();await page.getByRole('tab',{name:'Replay',exact:true}).click();await page.getByRole('button',{name:'Internal Replay 실행'}).click();
  await expect(page.locator('.replay-detail h3')).toHaveText('작업 상태: 실패',{timeout:15000});await expect(page.locator('.replay-attempt')).toHaveCount(2);await expect(page.locator('.replay-attempt').first()).toContainText('관측 HTTP: 500');await expect(page.locator('.replay-attempt').last()).toContainText('HTTP_500');
  await page.getByLabel('Replay 상태 필터').selectOption('FAILED');await expect(page.locator('.replay-job')).toHaveCount(1);await page.locator('.original-comparison summary').click();await expect(page.locator('.original-comparison')).toContainText('phase5.replay');
- await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase5-desktop.png',import.meta.url)),fullPage:true});await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:fileURLToPath(new URL('../../docs/screenshots/phase5-mobile.png',import.meta.url)),fullPage:true});
+ await page.screenshot({path:screenshotPath('phase5-desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:screenshotPath('phase5-mobile.png'),fullPage:true});
  expect((await request.put(`/api/v1/endpoints/${originalDetail.endpointId}/response`,{headers:{Authorization:`Bearer ${key}`},data:{mode:'DEFAULT'}})).status()).toBe(200);
 });
